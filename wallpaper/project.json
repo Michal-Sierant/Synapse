@@ -1,0 +1,649 @@
+{
+  "contentrating": "Everyone",
+  "description": "Real-time 2D/3D interactive knowledge graph wallpaper synchronized live with your Synapse vault and AI agents.",
+  "file": "index.html",
+  "general": {
+    "supportsaudioprocessing": true,
+    "properties": {
+      "schemecolor": {
+        "index": 0,
+        "order": 100,
+        "text": "ui_browse_properties_scheme_color",
+        "type": "color",
+        "value": "0.03 0.05 0.10"
+      },
+      "show_onscreen_controls": {
+        "index": 1,
+        "order": 101,
+        "text": "UI — Show On-Screen Zoom & Settings Bar",
+        "type": "bool",
+        "value": true
+      },
+      "preset": {
+        "index": 2,
+        "order": 102,
+        "text": "Theme — Color Preset",
+        "type": "combo",
+        "value": "synapse_sync",
+        "options": [
+          { "label": "Synapse Live Sync", "value": "synapse_sync" },
+          { "label": "Deep Space Nebula", "value": "deep_space" },
+          { "label": "Cyber Neon", "value": "cyber_neon" },
+          { "label": "OLED Pure Black", "value": "oled_minimal" },
+          { "label": "Solar Core", "value": "solar_core" },
+          { "label": "Aurora Frost", "value": "aurora_frost" },
+          { "label": "Dracula Violet", "value": "dracula_violet" },
+          { "label": "Custom Colors", "value": "custom" }
+        ]
+      },
+      "background_style": {
+        "index": 3,
+        "order": 103,
+        "text": "Theme — Background Style",
+        "type": "combo",
+        "value": "nebula_stars",
+        "options": [
+          { "label": "Cosmic Nebula + Stars", "value": "nebula_stars" },
+          { "label": "Deep Starfield", "value": "starfield" },
+          { "label": "Synapse Dot Grid", "value": "dotgrid" },
+          { "label": "Cyber Horizon Grid", "value": "cybergrid" },
+          { "label": "Pure OLED Black", "value": "oled" }
+        ]
+      },
+      "bg_color": {
+        "index": 4,
+        "order": 104,
+        "text": "Theme — Custom Background Color",
+        "type": "color",
+        "value": "0.024 0.035 0.075",
+        "condition": "preset.value == 'custom'"
+      },
+      "accent_color": {
+        "index": 5,
+        "order": 105,
+        "text": "Theme — Custom Accent Color",
+        "type": "color",
+        "value": "0.22 0.74 0.97",
+        "condition": "preset.value == 'custom'"
+      },
+      "bg_vignette": {
+        "index": 6,
+        "order": 106,
+        "text": "Theme — Edge Vignette",
+        "type": "slider",
+        "value": 0.42,
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "view_mode": {
+        "index": 7,
+        "order": 107,
+        "text": "Camera — Projection Mode",
+        "type": "combo",
+        "value": "2.5d",
+        "options": [
+          { "label": "2D Flat Constellation", "value": "2d" },
+          { "label": "2.5D Parallax Tilt", "value": "2.5d" },
+          { "label": "3D Galaxy (Full Orbit & Depth)", "value": "3d" }
+        ]
+      },
+      "camera_zoom": {
+        "index": 8,
+        "order": 108,
+        "text": "Camera — Base Zoom",
+        "type": "slider",
+        "value": 1.0,
+        "min": 0.25,
+        "max": 3.5,
+        "step": 0.05,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "camera_fov": {
+        "index": 9,
+        "order": 109,
+        "text": "Camera — 3D Perspective FOV",
+        "type": "slider",
+        "value": 980,
+        "min": 450,
+        "max": 1600,
+        "step": 20,
+        "precision": 0,
+        "fraction": false,
+        "editable": true
+      },
+      "camera_tilt_x": {
+        "index": 10,
+        "order": 110,
+        "text": "Camera — Pitch Tilt (deg)",
+        "type": "slider",
+        "value": 14,
+        "min": -55,
+        "max": 55,
+        "step": 1,
+        "precision": 0,
+        "fraction": false,
+        "editable": true
+      },
+      "camera_auto_rotate": {
+        "index": 11,
+        "order": 111,
+        "text": "Camera — 3D Auto-Rotate Speed",
+        "type": "slider",
+        "value": 0.14,
+        "min": -1.5,
+        "max": 1.5,
+        "step": 0.05,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "offset_x": {
+        "index": 12,
+        "order": 112,
+        "text": "Camera — Frame Offset X (%)",
+        "type": "slider",
+        "value": 0,
+        "min": -40,
+        "max": 40,
+        "step": 1,
+        "precision": 0,
+        "fraction": false,
+        "editable": true
+      },
+      "offset_y": {
+        "index": 13,
+        "order": 113,
+        "text": "Camera — Frame Offset Y (%)",
+        "type": "slider",
+        "value": 0,
+        "min": -40,
+        "max": 40,
+        "step": 1,
+        "precision": 0,
+        "fraction": false,
+        "editable": true
+      },
+      "repel_force": {
+        "index": 14,
+        "order": 114,
+        "text": "Physics — Node Repel Force",
+        "type": "slider",
+        "value": 290,
+        "min": 60,
+        "max": 750,
+        "step": 10,
+        "precision": 0,
+        "fraction": false,
+        "editable": true
+      },
+      "link_distance": {
+        "index": 15,
+        "order": 115,
+        "text": "Physics — Link Distance",
+        "type": "slider",
+        "value": 96,
+        "min": 40,
+        "max": 200,
+        "step": 2,
+        "precision": 0,
+        "fraction": false,
+        "editable": true
+      },
+      "cluster_force": {
+        "index": 16,
+        "order": 116,
+        "text": "Physics — Project Cluster Gravity",
+        "type": "slider",
+        "value": 0.42,
+        "min": 0,
+        "max": 1,
+        "step": 0.02,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "graph_spread": {
+        "index": 17,
+        "order": 117,
+        "text": "Physics — Constellation Spread",
+        "type": "slider",
+        "value": 1.0,
+        "min": 0.5,
+        "max": 2.0,
+        "step": 0.05,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "orbit_global_speed": {
+        "index": 18,
+        "order": 118,
+        "text": "Motion — Cluster Orbit Speed",
+        "type": "slider",
+        "value": 0.14,
+        "min": -1.5,
+        "max": 1.5,
+        "step": 0.02,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "orbit_local_speed": {
+        "index": 19,
+        "order": 119,
+        "text": "Motion — Note Moon Orbit Speed",
+        "type": "slider",
+        "value": 0.2,
+        "min": -2.0,
+        "max": 2.0,
+        "step": 0.05,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "breathing_amplitude": {
+        "index": 20,
+        "order": 120,
+        "text": "Motion — Breathing Amplitude",
+        "type": "slider",
+        "value": 2.5,
+        "min": 0,
+        "max": 18,
+        "step": 0.5,
+        "precision": 1,
+        "fraction": true,
+        "editable": true
+      },
+      "breathing_speed": {
+        "index": 21,
+        "order": 121,
+        "text": "Motion — Breathing Speed",
+        "type": "slider",
+        "value": 0.75,
+        "min": 0,
+        "max": 2.5,
+        "step": 0.05,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "show_orbit_rings": {
+        "index": 22,
+        "order": 122,
+        "text": "Motion — Show Orbital Rings",
+        "type": "bool",
+        "value": true
+      },
+      "glow_intensity": {
+        "index": 23,
+        "order": 123,
+        "text": "FX — Neon Glow Intensity",
+        "type": "slider",
+        "value": 1.15,
+        "min": 0,
+        "max": 2.5,
+        "step": 0.05,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "glow_radius": {
+        "index": 24,
+        "order": 124,
+        "text": "FX — Glow Halo Radius",
+        "type": "slider",
+        "value": 2.4,
+        "min": 1.0,
+        "max": 4.5,
+        "step": 0.1,
+        "precision": 1,
+        "fraction": true,
+        "editable": true
+      },
+      "pulse_enabled": {
+        "index": 25,
+        "order": 125,
+        "text": "FX — Synaptic Data Pulses",
+        "type": "bool",
+        "value": true
+      },
+      "pulse_density": {
+        "index": 26,
+        "order": 126,
+        "text": "FX — Pulse Count",
+        "type": "slider",
+        "value": 28,
+        "min": 2,
+        "max": 120,
+        "step": 2,
+        "precision": 0,
+        "fraction": false,
+        "editable": true
+      },
+      "pulse_speed": {
+        "index": 27,
+        "order": 127,
+        "text": "FX — Pulse Travel Speed",
+        "type": "slider",
+        "value": 0.85,
+        "min": 0.2,
+        "max": 3.0,
+        "step": 0.05,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "live_shockwave": {
+        "index": 28,
+        "order": 128,
+        "text": "FX — Live Edit / AI Shockwaves",
+        "type": "bool",
+        "value": true
+      },
+      "show_cluster_halos": {
+        "index": 29,
+        "order": 129,
+        "text": "FX — Project Constellation Halos",
+        "type": "bool",
+        "value": true
+      },
+      "show_ai_indicators": {
+        "index": 30,
+        "order": 130,
+        "text": "FX — AI 24h & Inbox Pulse Rings",
+        "type": "bool",
+        "value": true
+      },
+      "node_size": {
+        "index": 31,
+        "order": 131,
+        "text": "Nodes — Size Scale",
+        "type": "slider",
+        "value": 1.05,
+        "min": 0.5,
+        "max": 2.2,
+        "step": 0.05,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "edge_opacity": {
+        "index": 32,
+        "order": 132,
+        "text": "Edges — Line Opacity",
+        "type": "slider",
+        "value": 0.38,
+        "min": 0.05,
+        "max": 0.9,
+        "step": 0.02,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "edge_thickness": {
+        "index": 33,
+        "order": 133,
+        "text": "Edges — Line Thickness",
+        "type": "slider",
+        "value": 1.1,
+        "min": 0.4,
+        "max": 3.0,
+        "step": 0.05,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "edge_curved": {
+        "index": 34,
+        "order": 134,
+        "text": "Edges — Curved Synapses",
+        "type": "bool",
+        "value": false
+      },
+      "label_mode": {
+        "index": 35,
+        "order": 135,
+        "text": "Labels — Visibility Mode",
+        "type": "combo",
+        "value": "important",
+        "options": [
+          { "label": "Core & Projects + Zoom/Hover", "value": "important" },
+          { "label": "Hover Only", "value": "hover" },
+          { "label": "Always Show All", "value": "all" },
+          { "label": "Hidden", "value": "none" }
+        ]
+      },
+      "label_size": {
+        "index": 36,
+        "order": 136,
+        "text": "Labels — Font Size",
+        "type": "slider",
+        "value": 11,
+        "min": 8,
+        "max": 18,
+        "step": 1,
+        "precision": 0,
+        "fraction": false,
+        "editable": true
+      },
+      "color_core": {
+        "index": 37,
+        "order": 137,
+        "text": "Custom Color — Core Nodes",
+        "type": "color",
+        "value": "0.961 0.620 0.043",
+        "condition": "preset.value == 'custom'"
+      },
+      "color_project": {
+        "index": 38,
+        "order": 138,
+        "text": "Custom Color — Project Nodes",
+        "type": "color",
+        "value": "0.231 0.510 0.965",
+        "condition": "preset.value == 'custom'"
+      },
+      "color_skill": {
+        "index": 39,
+        "order": 139,
+        "text": "Custom Color — Skill Nodes",
+        "type": "color",
+        "value": "0.063 0.725 0.506",
+        "condition": "preset.value == 'custom'"
+      },
+      "color_instruction": {
+        "index": 40,
+        "order": 140,
+        "text": "Custom Color — Instruction Nodes",
+        "type": "color",
+        "value": "0.024 0.714 0.831",
+        "condition": "preset.value == 'custom'"
+      },
+      "color_conversation": {
+        "index": 41,
+        "order": 141,
+        "text": "Custom Color — Conversation Nodes",
+        "type": "color",
+        "value": "0.545 0.361 0.965",
+        "condition": "preset.value == 'custom'"
+      },
+      "color_wiki": {
+        "index": 42,
+        "order": 142,
+        "text": "Custom Color — Wiki Nodes",
+        "type": "color",
+        "value": "0.580 0.639 0.722",
+        "condition": "preset.value == 'custom'"
+      },
+      "sync_synapse_filters": {
+        "index": 43,
+        "order": 143,
+        "text": "Filters — Sync from Synapse App",
+        "type": "bool",
+        "value": true
+      },
+      "show_orphans": {
+        "index": 44,
+        "order": 144,
+        "text": "Filters — Show Orphan Nodes",
+        "type": "bool",
+        "value": true,
+        "condition": "sync_synapse_filters.value == false"
+      },
+      "show_tags": {
+        "index": 45,
+        "order": 145,
+        "text": "Filters — Show Tag Nodes",
+        "type": "bool",
+        "value": false,
+        "condition": "sync_synapse_filters.value == false"
+      },
+      "show_unresolved": {
+        "index": 46,
+        "order": 146,
+        "text": "Filters — Show Unresolved Links",
+        "type": "bool",
+        "value": true,
+        "condition": "sync_synapse_filters.value == false"
+      },
+      "mouse_parallax": {
+        "index": 47,
+        "order": 147,
+        "text": "Mouse — Parallax Strength",
+        "type": "slider",
+        "value": 0.45,
+        "min": 0,
+        "max": 1.8,
+        "step": 0.05,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "mouse_force_mode": {
+        "index": 48,
+        "order": 148,
+        "text": "Mouse — Elastic Force Field",
+        "type": "combo",
+        "value": "off",
+        "options": [
+          { "label": "Off (Stable Graph)", "value": "off" },
+          { "label": "Elastic Repel", "value": "repel" },
+          { "label": "Elastic Attract", "value": "attract" }
+        ]
+      },
+      "mouse_hover_focus": {
+        "index": 49,
+        "order": 149,
+        "text": "Mouse — Highlight Neighbors on Hover",
+        "type": "bool",
+        "value": true
+      },
+      "mouse_drag_enabled": {
+        "index": 50,
+        "order": 150,
+        "text": "Mouse — Allow Dragging Nodes",
+        "type": "bool",
+        "value": true
+      },
+      "audio_enabled": {
+        "index": 51,
+        "order": 151,
+        "text": "Audio — Enable Audio Reactivity",
+        "type": "bool",
+        "value": false
+      },
+      "audio_sensitivity": {
+        "index": 52,
+        "order": 152,
+        "text": "Audio — Sensitivity",
+        "type": "slider",
+        "value": 1.2,
+        "min": 0.2,
+        "max": 3.0,
+        "step": 0.05,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "audio_bass_pulse": {
+        "index": 53,
+        "order": 153,
+        "text": "Audio — Bass Glow & Pulse",
+        "type": "slider",
+        "value": 0.85,
+        "min": 0,
+        "max": 2.0,
+        "step": 0.05,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "hud_position": {
+        "index": 54,
+        "order": 154,
+        "text": "HUD — Corner Position",
+        "type": "combo",
+        "value": "bottom-right",
+        "options": [
+          { "label": "Bottom Right", "value": "bottom-right" },
+          { "label": "Bottom Left", "value": "bottom-left" },
+          { "label": "Top Right", "value": "top-right" },
+          { "label": "Top Left", "value": "top-left" },
+          { "label": "Hidden", "value": "hidden" }
+        ]
+      },
+      "hud_show_clock": {
+        "index": 55,
+        "order": 155,
+        "text": "HUD — Show Clock & Date",
+        "type": "bool",
+        "value": true
+      },
+      "hud_show_stats": {
+        "index": 56,
+        "order": 156,
+        "text": "HUD — Show Vault Graph Stats",
+        "type": "bool",
+        "value": true
+      },
+      "hud_opacity": {
+        "index": 57,
+        "order": 157,
+        "text": "HUD — Opacity",
+        "type": "slider",
+        "value": 0.82,
+        "min": 0.15,
+        "max": 1.0,
+        "step": 0.05,
+        "precision": 2,
+        "fraction": true,
+        "editable": true
+      },
+      "bridge_url": {
+        "index": 58,
+        "order": 158,
+        "text": "Bridge — Primary URL (Synapse Desktop)",
+        "type": "textinput",
+        "value": "http://127.0.0.1:3846"
+      },
+      "fallback_url": {
+        "index": 59,
+        "order": 159,
+        "text": "Bridge — Fallback URL (synapse-mcp --http)",
+        "type": "textinput",
+        "value": "http://127.0.0.1:3845"
+      }
+    }
+  },
+  "preview": "preview.jpg",
+  "tags": ["Abstract", "Sci-Fi", "Technology"],
+  "title": "Synapse — Live Knowledge Graph",
+  "type": "web",
+  "version": 1,
+  "visibility": "private"
+}

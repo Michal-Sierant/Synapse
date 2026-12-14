@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/synapse-core",
+    "crates/synapse-mcp",
+    "crates/synapse-desktop",
+]

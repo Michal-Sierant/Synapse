@@ -1,0 +1,53 @@
+# Rust & Cargo
+target/
+.cargo-home/
+.cargo/config.toml
+
+# Node & Frontend
+node_modules/
+.npm-cache/
+.npmrc
+dist/
+
+# Personal vaults, conversations & Synapse runtime data
+vault/
+vaults/
+.synapse/
+conversations/
+
+# SQLite databases & WAL/SHM journal files (anywhere in repo)
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Environment variables, API keys & credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+secrets.json
+credentials.json
+
+# Logs, backups & temporary files
+*.log
+npm-debug.log*
+*.bak
+*.swp
+*.swo
+*~
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/

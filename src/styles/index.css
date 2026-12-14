@@ -1,0 +1,434 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #0f1117;
+  --bg-primary-95: rgba(15, 17, 23, 0.95);
+  --bg-primary-80: rgba(15, 17, 23, 0.8);
+  --bg-primary-60: rgba(15, 17, 23, 0.6);
+  --bg-surface: #161922;
+  --bg-surface-95: rgba(22, 25, 34, 0.95);
+  --bg-surface-90: rgba(22, 25, 34, 0.9);
+  --bg-surface-80: rgba(22, 25, 34, 0.8);
+  --bg-elevated: #1e222d;
+  --bg-header: #141720;
+  --bg-sunken: #0b0d13;
+  --bg-hover: #252a38;
+  --bg-backdrop: rgba(0, 0, 0, 0.70);
+  --border-subtle: #2a2f3d;
+  --text-primary: #e2e8f0;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --link-color: #38bdf8;
+  --accent: #f59e0b;
+  --accent-soft: rgba(245, 158, 11, 0.15);
+  --accent-border: rgba(245, 158, 11, 0.4);
+  --editor-font-size: 14px;
+  --canvas-bg: #0b0d13;
+  --canvas-edge: rgba(148, 163, 184, 0.24);
+  --canvas-label: #cbd5e1;
+  --canvas-hover-rim: #f8fafc;
+  --canvas-unresolved-fill: rgba(30, 34, 45, 0.88);
+  --canvas-tag-fill: #1e222d;
+  --canvas-unresolved-text: #fca5a5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  overflow: hidden;
+}
+
+/* Theme surface & border bindings across components */
+.bg-\[\#0f1117\] {
+  background-color: var(--bg-primary) !important;
+}
+.bg-\[\#161922\] {
+  background-color: var(--bg-surface) !important;
+}
+.bg-\[\#1e222d\] {
+  background-color: var(--bg-elevated) !important;
+}
+.bg-\[\#252a38\] {
+  background-color: var(--bg-elevated) !important;
+}
+.bg-\[\#0f1117\]\/95,
+.bg-\[\#0f1117\]\/90,
+.bg-\[\#0f1117\]\/80,
+.bg-\[\#0f1117\]\/70,
+.bg-\[\#0f1117\]\/60 {
+  background-color: var(--bg-primary) !important;
+}
+.bg-\[\#161922\]\/95,
+.bg-\[\#161922\]\/90,
+.bg-\[\#161922\]\/80,
+.bg-\[\#161922\]\/60 {
+  background-color: var(--bg-surface) !important;
+}
+.bg-\[\#1e222d\]\/80,
+.bg-\[\#1e222d\]\/60,
+.bg-\[\#1e222d\]\/50 {
+  background-color: var(--bg-elevated) !important;
+}
+.hover\:bg-\[\#1e222d\]:hover,
+.hover\:bg-\[\#1e222d\]\/60:hover,
+.hover\:bg-\[\#252a38\]:hover,
+.hover\:bg-\[\#2a2f3d\]:hover {
+  background-color: var(--bg-elevated) !important;
+}
+.border-\[\#2a2f3d\],
+.border-\[\#2a2f3d\]\/80,
+.border-\[\#2a2f3d\]\/70,
+.border-\[\#1e222d\] {
+  border-color: var(--border-subtle) !important;
+}
+
+/* Light theme text contrast & scrollbar adaptations */
+[data-theme="light"] .text-slate-100,
+[data-theme="light"] .text-slate-200 {
+  color: var(--text-primary) !important;
+}
+[data-theme="light"] .text-slate-300 {
+  color: var(--text-secondary) !important;
+}
+[data-theme="light"] .text-slate-400,
+[data-theme="light"] .text-slate-500 {
+  color: var(--text-muted) !important;
+}
+[data-theme="light"] .text-slate-600 {
+  color: #475569 !important;
+}
+[data-theme="light"] .placeholder\:text-slate-500::placeholder,
+[data-theme="light"] .placeholder\:text-slate-600::placeholder,
+[data-theme="light"] .placeholder-slate-500::placeholder,
+[data-theme="light"] .placeholder-slate-600::placeholder {
+  color: var(--text-muted) !important;
+}
+[data-theme="light"] .text-amber-100,
+[data-theme="light"] .text-amber-100\/90,
+[data-theme="light"] .text-amber-200,
+[data-theme="light"] .text-amber-200\/90 {
+  color: #92400e !important;
+}
+[data-theme="light"] .text-amber-300,
+[data-theme="light"] .text-amber-300\/90,
+[data-theme="light"] .text-amber-400,
+[data-theme="light"] .text-amber-400\/90 {
+  color: #b45309 !important;
+}
+[data-theme="light"] .text-cyan-200 {
+  color: #155e75 !important;
+}
+[data-theme="light"] .text-cyan-300,
+[data-theme="light"] .text-cyan-400 {
+  color: #0e7490 !important;
+}
+[data-theme="light"] .text-emerald-200 {
+  color: #065f46 !important;
+}
+[data-theme="light"] .text-emerald-300,
+[data-theme="light"] .text-emerald-400 {
+  color: #047857 !important;
+}
+[data-theme="light"] .text-violet-300,
+[data-theme="light"] .text-violet-400,
+[data-theme="light"] .text-violet-400\/75 {
+  color: #6d28d9 !important;
+}
+[data-theme="light"] .text-blue-200,
+[data-theme="light"] .text-blue-300,
+[data-theme="light"] .text-blue-400,
+[data-theme="light"] .text-blue-400\/85 {
+  color: #1d4ed8 !important;
+}
+[data-theme="light"] .text-rose-200,
+[data-theme="light"] .text-rose-300,
+[data-theme="light"] .text-rose-400 {
+  color: #be123c !important;
+}
+[data-theme="light"] .hover\:text-slate-100:hover,
+[data-theme="light"] .hover\:text-slate-200:hover,
+[data-theme="light"] .hover\:text-slate-300:hover,
+[data-theme="light"] .hover\:text-white:hover {
+  color: var(--text-primary) !important;
+}
+[data-theme="light"] .hover\:text-amber-300:hover,
+[data-theme="light"] .group:hover .group-hover\:text-amber-300 {
+  color: #92400e !important;
+}
+[data-theme="light"] .hover\:text-emerald-300:hover {
+  color: #065f46 !important;
+}
+[data-theme="light"] .hover\:text-blue-200:hover,
+[data-theme="light"] .hover\:text-blue-300:hover {
+  color: #1e40af !important;
+}
+[data-theme="light"] .hover\:text-rose-200:hover,
+[data-theme="light"] .hover\:text-rose-400:hover {
+  color: #be123c !important;
+}
+
+/* Compact density adjustment */
+[data-density="compact"] .synapse-cm-wrapper .cm-scroller {
+  padding: 10px 14px;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* CodeMirror 6 overrides */
+.synapse-cm-wrapper {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.synapse-cm-wrapper .cm-editor {
+  height: 100%;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--editor-font-size, 14px);
+  line-height: 1.65;
+  font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+}
+
+.synapse-cm-wrapper .cm-editor.cm-focused {
+  outline: none;
+}
+
+.synapse-cm-wrapper .cm-scroller {
+  overflow: auto;
+  padding: 16px 20px;
+}
+
+.synapse-cm-wrapper .cm-gutters {
+  background-color: var(--bg-primary);
+  color: var(--text-muted);
+  border-right: 1px solid var(--border-subtle);
+}
+
+.synapse-cm-wrapper .cm-activeLine {
+  background-color: var(--bg-elevated);
+}
+
+.synapse-cm-wrapper .cm-activeLineGutter {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .synapse-cm-wrapper .cm-content,
+[data-theme="light"] .synapse-cm-wrapper .cm-line {
+  color: var(--text-primary);
+  caret-color: var(--text-primary);
+}
+
+[data-theme="light"] .synapse-cm-wrapper .cm-cursor {
+  border-left-color: var(--text-primary);
+}
+
+.cm-tooltip.cm-tooltip-autocomplete {
+  background-color: var(--bg-elevated) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+  overflow: hidden;
+}
+
+[data-theme="light"] .cm-tooltip.cm-tooltip-autocomplete {
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
+}
+
+.cm-tooltip-autocomplete ul li {
+  padding: 6px 10px !important;
+  color: var(--text-primary) !important;
+  font-size: 13px !important;
+}
+
+.cm-tooltip-autocomplete ul li[aria-selected] {
+  background-color: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+
+.cm-wikilink-token {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-border);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.cm-wikilink-token:hover {
+  filter: brightness(1.12);
+  text-decoration-color: var(--accent);
+}
+
+/* Live Markdown Preview & Chat Prose */
+.markdown-prose {
+  color: var(--text-primary);
+  font-size: var(--editor-font-size, 14px);
+  line-height: 1.7;
+  word-wrap: break-word;
+}
+
+.markdown-prose h1 {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0.75rem 0 0.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.markdown-prose h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 1.25rem 0 0.5rem;
+}
+
+.markdown-prose h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 1rem 0 0.4rem;
+}
+
+.markdown-prose p {
+  margin: 0.55rem 0;
+}
+
+.markdown-prose ul,
+.markdown-prose ol {
+  margin: 0.5rem 0;
+  padding-left: 1.4rem;
+}
+
+.markdown-prose ul {
+  list-style-type: disc;
+}
+
+.markdown-prose ol {
+  list-style-type: decimal;
+}
+
+.markdown-prose li {
+  margin: 0.2rem 0;
+}
+
+.markdown-prose code {
+  background-color: var(--bg-elevated);
+  color: var(--accent);
+  padding: 0.12rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.88em;
+  font-family: "JetBrains Mono", Consolas, monospace;
+}
+
+.markdown-prose pre {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.markdown-prose pre code {
+  background: transparent;
+  color: var(--text-primary);
+  padding: 0;
+}
+
+.markdown-prose blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.9rem;
+  color: var(--text-muted);
+  margin: 0.75rem 0;
+  font-style: italic;
+}
+
+.markdown-prose a {
+  color: var(--link-color);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.markdown-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 13px;
+}
+
+.markdown-prose th,
+.markdown-prose td {
+  border: 1px solid var(--border-subtle);
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+}
+
+.markdown-prose th {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.wikilink-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 0.9em;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.wikilink-chip:hover {
+  filter: brightness(1.12);
+  border-color: var(--accent);
+}
+
+.wikilink-chip.unresolved {
+  background-color: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #f87171;
+  border-style: dashed;
+}
+
+[data-theme="light"] .wikilink-chip.unresolved {
+  background-color: rgba(220, 38, 38, 0.10);
+  border-color: rgba(220, 38, 38, 0.4);
+  color: #b91c1c;
+}

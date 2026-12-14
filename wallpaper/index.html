@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Synapse — Live Knowledge Graph</title>
+    <script>
+      window.__synapseWeQueue = { userProps: [], generalProps: [] };
+      window.wallpaperPropertyListener = {
+        applyUserProperties: function (props) {
+          if (props && window.__synapseWeQueue) {
+            window.__synapseWeQueue.userProps.push(props);
+          }
+        },
+        applyGeneralProperties: function (props) {
+          if (props && window.__synapseWeQueue) {
+            window.__synapseWeQueue.generalProps.push(props);
+          }
+        }
+      };
+    </script>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="wallpaper-canvas"></canvas>
+
+    <div id="hud" class="pos-bottom-right">
+      <div id="hud-clock" class="hud-clock">00:00</div>
+      <div id="hud-date" class="hud-date"></div>
+      <div class="hud-status-row">
+        <span id="hud-dot" class="hud-dot"></span>
+        <span id="hud-status">Connecting…</span>
+      </div>
+      <div id="hud-stats" class="hud-stats"></div>
+      <div id="hud-event" class="hud-event"></div>
+    </div>
+
+    <script src="./wallpaper.bundle.js"></script>
+  </body>
+</html>

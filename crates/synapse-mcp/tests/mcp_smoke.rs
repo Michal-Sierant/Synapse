@@ -347,6 +347,34 @@ fn stdio_mcp_smoke_end_to_end() {
             .expect("skills_catalog")
             .is_empty()
     );
+    assert_eq!(boot_payload["compact_mode"], true);
+    assert_eq!(boot_payload["brain_truncated"], false);
+
+    // 6b. tools/call -> get_boot_context with full=true & include_backlinks=true
+    send_frame(
+        &mut stdin,
+        &json!({
+            "jsonrpc": "2.0",
+            "id": 601,
+            "method": "tools/call",
+            "params": {
+                "name": "get_boot_context",
+                "arguments": {
+                    "full": true,
+                    "include_backlinks": true
+                }
+            }
+        }),
+    );
+    let full_boot_resp = read_frame(&mut reader);
+    assert_eq!(full_boot_resp["result"]["isError"], false);
+    let full_boot_payload: Value = serde_json::from_str(
+        full_boot_resp["result"]["content"][0]["text"]
+            .as_str()
+            .expect("full boot text"),
+    )
+    .expect("full boot JSON");
+    assert_eq!(full_boot_payload["compact_mode"], false);
 
     // 7. tools/call -> search_vault
     send_frame(

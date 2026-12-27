@@ -1,5 +1,8 @@
 use serde_json::{json, Value};
-use synapse_core::models::{Actor, NodeStatus, NodeType, Priority, SynapseError, UpsertPatch, UpsertResult};
+use synapse_core::models::{
+    Actor, BootContextOptions, NodeStatus, NodeType, Priority, SynapseError, UpsertPatch,
+    UpsertResult,
+};
 use synapse_core::ollama::embed_text;
 
 use crate::protocol::McpState;
@@ -15,10 +18,25 @@ pub fn list_tools_json() -> Value {
         "tools": [
             {
                 "name": "get_boot_context",
-                "description": "Load the vault's core boot context including brain.md, philosophy.md, active projects, reusable skills catalog, pending Agent Inbox count, and active permission flags.",
+                "description": "Load a compact, context-budgeted boot payload (brain.md and philosophy.md capped at 4000 chars each, no backlinks, no duplicate raw_markdown, capped project/skill summaries, pending Agent Inbox count, and active permission flags). Pass full: true or use read_node/search_vault for full content.",
                 "inputSchema": {
                     "type": "object",
-                    "properties": {},
+                    "properties": {
+                        "full": {
+                            "type": "boolean",
+                            "description": "Set true to return full untruncated brain/philosophy content, raw_markdown, outgoing_links, and uncapped project/skill lists (default: false)."
+                        },
+                        "include_backlinks": {
+                            "type": "boolean",
+                            "description": "Include backlink lists on brain and philosophy (default: false)."
+                        },
+                        "max_brain_chars": {
+                            "type": "integer",
+                            "minimum": 500,
+                            "maximum": 32000,
+                            "description": "Maximum characters of brain.md content in compact mode (default: 4000)."
+                        }
+                    },
                     "required": [],
                     "additionalProperties": false
                 },
@@ -428,13 +446,29 @@ pub async fn execute_tool(state: &McpState, name: &str, args: &Value) -> ToolCal
     let vault = state.vault.write().await;
 
     match name {
-        "get_boot_context" => match vault.get_boot_context() {
-            Ok(ctx) => ToolCallOutcome {
-                content_text: serde_json::to_string_pretty(&ctx).unwrap_or_else(|_| "{}".into()),
-                is_error: false,
-            },
-            Err(e) => format_synapse_error(e),
-        },
+        "get_boot_context" => {
+            let defaults = BootContextOptions::default();
+            let opts = BootContextOptions {
+                full: args.get("full").and_then(|v| v.as_bool()).unwrap_or(false),
+                include_backlinks: args
+                    .get("include_backlinks")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false),
+                max_brain_chars: args
+                    .get("max_brain_chars")
+                    .and_then(|v| v.as_u64())
+                    .map(|n| n.clamp(500, 32_000) as usize)
+                    .unwrap_or(defaults.max_brain_chars),
+                ..defaults
+            };
+            match vault.get_boot_context_with_options(opts) {
+                Ok(ctx) => ToolCallOutcome {
+                    content_text: serde_json::to_string_pretty(&ctx).unwrap_or_else(|_| "{}".into()),
+                    is_error: false,
+                },
+                Err(e) => format_synapse_error(e),
+            }
+        }
 
         "search_vault" => {
             let query = match require_str(args, "query") {

@@ -12,8 +12,8 @@ use uuid::Uuid;
 
 use crate::db::{has_fresh_embedding, load_all_nodes_for_embedding, save_embedding};
 use crate::models::{
-    Actor, AiProviderConfig, AiProviderKind, ChatInputMessage, NodeStatus, NodeType,
-    OllamaStatus, Priority, Result, SynapseError, UpsertPatch, UpsertResult,
+    Actor, AiProviderConfig, AiProviderKind, BootContextOptions, ChatInputMessage, NodeStatus,
+    NodeType, OllamaStatus, Priority, Result, SynapseError, UpsertPatch, UpsertResult,
 };
 use crate::vault::VaultService;
 
@@ -296,10 +296,25 @@ pub fn ollama_tools_for_mode(edit_enabled: bool) -> Vec<Value> {
     let mut tools = vec![
         tool_def(
             "get_boot_context",
-            "Load core brain.md, philosophy.md, active projects, skills catalog, and current permission flags.",
+            "Load a compact, context-budgeted boot payload (brain.md and philosophy.md capped at 4000 chars each, no backlinks, no duplicate raw_markdown, capped project/skill summaries). Set full: true or call read_node/search_vault for full content.",
             json!({
                 "type": "object",
-                "properties": {},
+                "properties": {
+                    "full": {
+                        "type": "boolean",
+                        "description": "Set true to return full untruncated brain/philosophy content, raw_markdown, outgoing_links, and uncapped project/skill lists (default: false)."
+                    },
+                    "include_backlinks": {
+                        "type": "boolean",
+                        "description": "Include backlink lists on brain and philosophy (default: false)."
+                    },
+                    "max_brain_chars": {
+                        "type": "integer",
+                        "minimum": 500,
+                        "maximum": 32000,
+                        "description": "Maximum characters of brain.md content in compact mode (default: 4000)."
+                    }
+                },
                 "required": []
             }),
         ),
@@ -463,14 +478,30 @@ pub fn dispatch_ollama_tool(
     }
 
     let exec_res: Result<(String, Value)> = match name {
-        "get_boot_context" => vault.get_boot_context().map(|ctx| {
-            let proj_count = ctx.active_projects.len();
-            let skill_count = ctx.skills_catalog.len();
-            (
-                format!("get_boot_context -> {proj_count} projects, {skill_count} skills"),
-                serde_json::to_value(ctx).unwrap_or(Value::Null),
-            )
-        }),
+        "get_boot_context" => {
+            let defaults = BootContextOptions::default();
+            let opts = BootContextOptions {
+                full: args.get("full").and_then(|v| v.as_bool()).unwrap_or(false),
+                include_backlinks: args
+                    .get("include_backlinks")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false),
+                max_brain_chars: args
+                    .get("max_brain_chars")
+                    .and_then(|v| v.as_u64())
+                    .map(|n| n.clamp(500, 32_000) as usize)
+                    .unwrap_or(defaults.max_brain_chars),
+                ..defaults
+            };
+            vault.get_boot_context_with_options(opts).map(|ctx| {
+                let proj_count = ctx.active_projects.len();
+                let skill_count = ctx.skills_catalog.len();
+                (
+                    format!("get_boot_context -> {proj_count} projects, {skill_count} skills"),
+                    serde_json::to_value(ctx).unwrap_or(Value::Null),
+                )
+            })
+        }
         "search_vault" => {
             let query = args.get("query").and_then(|v| v.as_str()).unwrap_or("");
             let node_type = args

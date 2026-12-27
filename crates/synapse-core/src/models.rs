@@ -589,6 +589,29 @@ pub struct SearchResult {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct BootContextOptions {
+    pub full: bool,
+    pub include_backlinks: bool,
+    pub max_brain_chars: usize,
+    pub max_philosophy_chars: usize,
+    pub max_projects: usize,
+    pub max_skills: usize,
+}
+
+impl Default for BootContextOptions {
+    fn default() -> Self {
+        Self {
+            full: false,
+            include_backlinks: false,
+            max_brain_chars: 4000,
+            max_philosophy_chars: 4000,
+            max_projects: 20,
+            max_skills: 30,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct BootContext {
     pub vault_path: String,
     pub vault_name: String,
@@ -599,6 +622,20 @@ pub struct BootContext {
     pub pending_inbox_count: usize,
     pub mcp_permission_mode: McpPermissionMode,
     pub ollama_edit_enabled: bool,
+    #[serde(default)]
+    pub compact_mode: bool,
+    #[serde(default)]
+    pub brain_truncated: bool,
+    #[serde(default)]
+    pub brain_total_chars: usize,
+    #[serde(default)]
+    pub philosophy_truncated: bool,
+    #[serde(default)]
+    pub philosophy_total_chars: usize,
+    #[serde(default)]
+    pub total_active_projects: usize,
+    #[serde(default)]
+    pub total_skills: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

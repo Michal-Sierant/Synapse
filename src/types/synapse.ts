@@ -251,6 +251,13 @@ export interface BootContext {
   pending_inbox_count: number;
   mcp_permission_mode: McpPermissionMode;
   ollama_edit_enabled: boolean;
+  compact_mode?: boolean;
+  brain_truncated?: boolean;
+  brain_total_chars?: number;
+  philosophy_truncated?: boolean;
+  philosophy_total_chars?: number;
+  total_active_projects?: number;
+  total_skills?: number;
 }
 
 export interface ReadNodeResult {

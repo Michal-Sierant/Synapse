@@ -14,9 +14,9 @@ use crate::db::{
 };
 use crate::inbox::{create_proposal, mark_approved, mark_rejected, prepare_approved_markdown};
 use crate::models::{
-    Actor, BootContext, Frontmatter, GraphData, InboxItem, InboxStatus, McpPermissionMode,
-    NodeStatus, NodeSummary, NodeType, Priority, ReadNodeResult, Result, SearchResult,
-    SynapseError, UiStateSettings, UpsertPatch, UpsertResult, VaultInfo, VaultNode,
+    Actor, BootContext, BootContextOptions, Frontmatter, GraphData, InboxItem, InboxStatus,
+    McpPermissionMode, NodeStatus, NodeSummary, NodeType, Priority, ReadNodeResult, Result,
+    SearchResult, SynapseError, UiStateSettings, UpsertPatch, UpsertResult, VaultInfo, VaultNode,
     VaultSettings, WallpaperGraphSnapshot,
 };
 use crate::parser::{
@@ -229,20 +229,84 @@ impl VaultService {
     // ==================== 5 READ OPERATIONS ====================
 
     pub fn get_boot_context(&self) -> Result<BootContext> {
+        self.get_boot_context_with_options(BootContextOptions::default())
+    }
+
+    pub fn get_boot_context_with_options(&self, opts: BootContextOptions) -> Result<BootContext> {
         let conn = self.lock_conn()?;
-        let brain = load_vault_node(&conn, &self.vault_root, "brain", true)?;
-        let philosophy = load_vault_node(&conn, &self.vault_root, "philosophy", true)?;
+        let mut brain = load_vault_node(&conn, &self.vault_root, "brain", opts.include_backlinks)?;
+        let mut philosophy =
+            load_vault_node(&conn, &self.vault_root, "philosophy", opts.include_backlinks)?;
+
+        let mut brain_truncated = false;
+        let mut brain_total_chars = 0usize;
+        if let Some(ref mut node) = brain {
+            brain_total_chars = node.content.chars().count();
+            if !opts.full {
+                let (content, truncated, total) =
+                    truncate_boot_markdown(&node.content, opts.max_brain_chars, "brain");
+                node.content = content;
+                brain_truncated = truncated;
+                brain_total_chars = total;
+                node.raw_markdown.clear();
+                node.outgoing_links.clear();
+            }
+        }
+
+        let mut philosophy_truncated = false;
+        let mut philosophy_total_chars = 0usize;
+        if let Some(ref mut node) = philosophy {
+            philosophy_total_chars = node.content.chars().count();
+            if !opts.full {
+                let (content, truncated, total) = truncate_boot_markdown(
+                    &node.content,
+                    opts.max_philosophy_chars,
+                    "philosophy",
+                );
+                node.content = content;
+                philosophy_truncated = truncated;
+                philosophy_total_chars = total;
+                node.raw_markdown.clear();
+                node.outgoing_links.clear();
+            }
+        }
+
         let all = list_node_summaries(&conn)?;
-        let active_projects = all
+        let mut active_projects: Vec<NodeSummary> = all
             .iter()
             .filter(|n| n.node_type == NodeType::Project && n.status == NodeStatus::Active)
             .cloned()
             .collect();
-        let skills_catalog = all
+        let mut skills_catalog: Vec<NodeSummary> = all
             .iter()
             .filter(|n| n.node_type == NodeType::Skill)
             .cloned()
             .collect();
+
+        let total_active_projects = active_projects.len();
+        let total_skills = skills_catalog.len();
+
+        if !opts.full {
+            active_projects.sort_by(|a, b| {
+                b.updated_at
+                    .cmp(&a.updated_at)
+                    .then_with(|| b.in_degree.cmp(&a.in_degree))
+                    .then_with(|| a.id.cmp(&b.id))
+            });
+            if opts.max_projects > 0 && active_projects.len() > opts.max_projects {
+                active_projects.truncate(opts.max_projects);
+            }
+            if opts.max_skills > 0 && skills_catalog.len() > opts.max_skills {
+                skills_catalog.truncate(opts.max_skills);
+            }
+            for item in &mut active_projects {
+                item.linked_node_ids.clear();
+            }
+            for item in &mut skills_catalog {
+                item.linked_node_ids.clear();
+            }
+        }
+
         let pending_inbox_count = count_pending_inbox(&conn)?;
 
         Ok(BootContext {
@@ -255,6 +319,13 @@ impl VaultService {
             pending_inbox_count,
             mcp_permission_mode: self.settings.mcp_permission_mode,
             ollama_edit_enabled: self.settings.ollama_edit_enabled,
+            compact_mode: !opts.full,
+            brain_truncated,
+            brain_total_chars,
+            philosophy_truncated,
+            philosophy_total_chars,
+            total_active_projects,
+            total_skills,
         })
     }
 
@@ -1265,4 +1336,30 @@ fn scan_dir_recursive(
         }
     }
     Ok(())
+}
+
+fn truncate_boot_markdown(content: &str, max_chars: usize, node_id: &str) -> (String, bool, usize) {
+    let total_chars = content.chars().count();
+    if max_chars == 0 || total_chars <= max_chars {
+        return (content.to_string(), false, total_chars);
+    }
+
+    let cut_byte = content
+        .char_indices()
+        .nth(max_chars)
+        .map(|(idx, _)| idx)
+        .unwrap_or(content.len());
+
+    let min_nl_byte = cut_byte.saturating_mul(4) / 5;
+    let slice_end = content[..cut_byte]
+        .rfind('\n')
+        .filter(|&pos| pos >= min_nl_byte)
+        .unwrap_or(cut_byte);
+
+    let slice = &content[..slice_end];
+    let shown_chars = slice.chars().count();
+    let truncated = format!(
+        "{slice}\n\n[... truncated for compact boot context ({shown_chars}/{total_chars} chars). Call read_node(\"{node_id}\") or search_vault(...) for full details.]"
+    );
+    (truncated, true, total_chars)
 }

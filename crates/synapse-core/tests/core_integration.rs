@@ -3,8 +3,8 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 use synapse_core::models::{
-    Actor, InboxStatus, McpPermissionMode, NodeStatus, NodeType, Priority, SynapseError,
-    UiStateSettings, UpsertPatch, UpsertResult,
+    Actor, BootContextOptions, InboxStatus, McpPermissionMode, NodeStatus, NodeType, Priority,
+    SynapseError, UiStateSettings, UpsertPatch, UpsertResult,
 };
 use synapse_core::ollama::{dispatch_ollama_tool, ollama_tools_for_mode};
 use synapse_core::parser::parse_markdown;
@@ -1126,4 +1126,91 @@ fn list_nodes_populates_project_path_exists() {
         .expect("brain summary");
     assert_eq!(brain_sum.project_path, None);
     assert_eq!(brain_sum.project_path_exists, None);
+}
+
+#[test]
+fn boot_context_compact_mode_truncates_large_brain_and_omits_backlinks() {
+    let tmp = TempVault::new("boot_compact");
+    let svc = VaultService::open(&tmp.path).unwrap();
+
+    // Build a large brain.md (> 6000 chars) containing multi-byte UTF-8 Polish characters
+    let mut big_brain = String::from("# Brain\n\n");
+    for i in 0..120 {
+        big_brain.push_str(&format!(
+            "- Wpis {i}: ąęćłńóśźż — szczegółowa notatka kontekstowa o architekturze systemu.\n"
+        ));
+    }
+    assert!(big_brain.chars().count() > 6000);
+
+    svc.upsert_node(
+        "brain.md",
+        UpsertPatch {
+            title: "Brain".to_string(),
+            node_type: Some(NodeType::Core),
+            ..Default::default()
+        },
+        &big_brain,
+        "Grow brain.md for compact boot context test",
+        Actor::Mcp,
+    )
+    .unwrap();
+
+    // Add a node linking to [[brain]] so backlinks exist in the DB
+    svc.upsert_node(
+        "wiki/links-to-brain.md",
+        UpsertPatch {
+            title: "Links To Brain".to_string(),
+            node_type: Some(NodeType::Wiki),
+            ..Default::default()
+        },
+        "See [[brain]] for core context.\n",
+        "Create backlink to brain",
+        Actor::Mcp,
+    )
+    .unwrap();
+
+    // Default compact boot context
+    let boot = svc.get_boot_context().unwrap();
+    assert!(boot.compact_mode);
+    assert!(boot.brain_truncated);
+    assert!(boot.brain_total_chars > 6000);
+
+    let brain = boot.brain.as_ref().expect("brain node");
+    assert!(brain.content.chars().count() < boot.brain_total_chars);
+    assert!(brain.content.contains("truncated for compact boot context"));
+    assert!(brain.raw_markdown.is_empty());
+    assert!(brain.backlinks.is_empty());
+    assert!(brain.outgoing_links.is_empty());
+    assert!(brain.in_degree >= 1);
+
+    for proj in &boot.active_projects {
+        assert!(proj.linked_node_ids.is_empty());
+    }
+
+    // Opt-in full mode with backlinks
+    let full_boot = svc
+        .get_boot_context_with_options(BootContextOptions {
+            full: true,
+            include_backlinks: true,
+            ..Default::default()
+        })
+        .unwrap();
+    assert!(!full_boot.compact_mode);
+    assert!(!full_boot.brain_truncated);
+    let full_brain = full_boot.brain.as_ref().expect("full brain node");
+    assert!(!full_brain.raw_markdown.is_empty());
+    assert!(!full_brain.backlinks.is_empty());
+
+    // Capped project & skill counts preserve totals
+    let capped_boot = svc
+        .get_boot_context_with_options(BootContextOptions {
+            max_projects: 1,
+            max_skills: 1,
+            ..Default::default()
+        })
+        .unwrap();
+    assert_eq!(capped_boot.active_projects.len(), 1);
+    assert!(capped_boot.total_active_projects >= 2);
+    assert_eq!(capped_boot.skills_catalog.len(), 1);
+    assert!(capped_boot.total_skills >= 3);
 }
